@@ -1,3 +1,4 @@
+import heroMeshes from './heroes.mesh.json';
 import type { Hero } from './heroes';
 import * as THREE from 'three';
 import {
@@ -538,7 +539,6 @@ export interface PlayerModel3D {
   carriedOrbMesh: THREE.Mesh;
   shadowDisc: THREE.Mesh;
   bodyMat: THREE.MeshStandardMaterial;
-  capMat: THREE.MeshStandardMaterial;
   setHeroAppearance: (hero: Hero) => void;
   sync: (opts: {
     x: number;
@@ -577,105 +577,34 @@ export function createPlayerModel3D(shadowTex: THREE.CanvasTexture): PlayerModel
   root.add(bodyGroup);
 
   const inkMat = new THREE.MeshStandardMaterial({ color: INK_HEX, roughness: 0.85, metalness: 0.05 });
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x7e22ce, roughness: 0.55, metalness: 0.15 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.65, metalness: 0.02 });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.32, metalness: 0.15 });
+  const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.76 });
   const goldMat = new THREE.MeshStandardMaterial({ color: GOLD_HEX, roughness: 0.25, metalness: 0.78 });
 
-  // Boots / Legs
-  const bootGeo = new THREE.BoxGeometry(0.32, 0.42, 0.42);
-  const leftLeg = new THREE.Mesh(bootGeo, inkMat);
-  leftLeg.position.set(-0.26, 0.21, 0);
-  leftLeg.castShadow = true;
-  addOutlineEdges(leftLeg, GOLD_HEX);
-  bodyGroup.add(leftLeg);
+  // Blender exports local pivots in Three.js coordinates. Duplicate face vertices for flat normals.
+  const makePart = () => new THREE.Mesh(new THREE.BufferGeometry(), bodyMat);
+  const torso = makePart();
+  const leftLeg = makePart();
+  const rightLeg = makePart();
+  bodyGroup.add(torso, leftLeg, rightLeg);
 
-  const rightLeg = new THREE.Mesh(bootGeo, inkMat);
-  rightLeg.position.set(0.26, 0.21, 0);
-  rightLeg.castShadow = true;
-  addOutlineEdges(rightLeg, GOLD_HEX);
-  bodyGroup.add(rightLeg);
-
-  // Armored Purple Tunic Torso
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.88, 12), bodyMat);
-  torso.position.set(0, 0.86, 0);
-  torso.castShadow = true;
-  addOutlineEdges(torso);
-  bodyGroup.add(torso);
-
-  // Golden Belt + Buckle
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.55, 0.16, 12), goldMat);
-  belt.position.set(0, 0.58, 0);
-  bodyGroup.add(belt);
-
-  // Extruded Cape on Back (+Z is behind when facing -Z? Wait: sim aimAngle=0 is +X, aimAngle=-PI/2 is -Z North)
-  // We align model forward along +X in local space so rotation.y = -aimAngle works cleanly!
-  const capeShape = new THREE.Shape();
-  capeShape.moveTo(-0.35, 0);
-  capeShape.lineTo(0.35, 0);
-  capeShape.lineTo(0.46, -0.78);
-  capeShape.lineTo(-0.46, -0.78);
-  capeShape.closePath();
-  const capeGeo = new THREE.ExtrudeGeometry(capeShape, {
-    depth: 0.08,
-    bevelEnabled: true,
-    bevelSize: 0.02,
-    bevelThickness: 0.02,
-    bevelSegments: 2,
-  });
-  const cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.6 }));
-  cape.rotation.y = -Math.PI / 2;
-  cape.rotation.z = 0.18;
-  cape.position.set(-0.42, 1.24, 0);
-  cape.castShadow = true;
-  bodyGroup.add(cape);
-
-  // Head + FNF Backwards Cyan Cap + Glowing Eyes (facing +X in local model space)
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 14), skinMat);
-  head.position.set(0, 1.62, 0);
-  head.castShadow = true;
-  bodyGroup.add(head);
-
-  const capDome = new THREE.Mesh(
-    new THREE.SphereGeometry(0.46, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56),
-    capMat
-  );
-  capDome.position.set(0, 1.66, 0);
-  bodyGroup.add(capDome);
-
-  // Cap visor pointing backward (-X)
-  const capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 0.52), capMat);
-  capBrim.position.set(-0.34, 1.72, 0);
-  addOutlineEdges(capBrim);
-  bodyGroup.add(capBrim);
-
-  // Reuse the animated body, with class-specific silhouettes on the same rig.
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.49, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), bodyMat);
-  hood.position.set(-0.045, 1.72, 0);
-  hood.scale.set(1.02, 1.18, 1);
-  const pauldrons = new THREE.Group();
-  for (const side of [-1, 1]) {
-    const pauldron = new THREE.Mesh(new THREE.DodecahedronGeometry(0.31), goldMat);
-    pauldron.position.set(0, 1.15, side * 0.51);
-    pauldron.scale.y = 0.65;
-    pauldrons.add(pauldron);
-  }
-  const mageHat = new THREE.Group();
-  const mageBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.65, 0.08, 20), bodyMat);
-  mageBrim.position.y = 1.91;
-  const magePoint = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.56, 16), capMat);
-  magePoint.position.set(-0.07, 2.18, 0);
-  magePoint.rotation.z = 0.22;
-  mageHat.add(mageBrim, magePoint);
-  bodyGroup.add(hood, pauldrons, mageHat);
-  hood.visible = pauldrons.visible = mageHat.visible = false;
-
-  // Expressive glowing yellow/dark eyes on +X face
-  const eyeMat = new THREE.MeshStandardMaterial({ color: INK_HEX, roughness: 0.2 });
-  for (const ez of [-0.15, 0.15]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), eyeMat);
-    eye.position.set(0.4, 1.64, ez);
-    bodyGroup.add(eye);
+  function loadPart(mesh: THREE.Mesh, part: typeof heroMeshes.exile.body) {
+    const positions: number[] = [];
+    const colors: number[] = [];
+    const tint = new THREE.Color();
+    for (const [a, b, c, hex] of part.triangles) {
+      tint.set('#' + hex);
+      for (const index of [a, b, c]) {
+        positions.push(...part.vertices[Number(index)]);
+        colors.push(tint.r, tint.g, tint.b);
+      }
+    }
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.BufferGeometry();
+    mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    mesh.geometry.computeVertexNormals();
+    mesh.position.fromArray(part.pivot);
+    mesh.castShadow = true;
   }
 
   // Weapon Arm Group (rotates on slash)
@@ -706,15 +635,37 @@ export function createPlayerModel3D(shadowTex: THREE.CanvasTexture): PlayerModel
   swordMesh.rotation.z = -Math.PI * 0.35;
   weaponArm.add(swordMesh);
 
-  // Recurve Bow for Room 4
+  // Keep the grip at the glove and turn the silhouette out from the torso.
   const bowMesh = new THREE.Group();
-  const bowArc = new THREE.Mesh(
-    new THREE.TorusGeometry(0.55, 0.065, 8, 18, Math.PI),
-    goldMat
-  );
-  bowArc.rotation.z = -Math.PI * 0.5;
-  bowMesh.add(bowArc);
-  bowMesh.position.set(0.22, 0, -0.45);
+  bowMesh.position.set(0.055, -0.075, 0.055);
+  bowMesh.rotation.y = 1.02;
+  const enamel = new THREE.MeshStandardMaterial({
+    color: 0x23ddd4, emissive: 0x086578, flatShading: true,
+  });
+  const glow = new THREE.MeshBasicMaterial({ color: 0xfff4ae });
+  bowMesh.add(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.44, 6), inkMat));
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Group();
+    if (side < 0) wing.rotation.x = Math.PI;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.18, 0),
+      new THREE.Vector3(0.045, 0.36, 0),
+      new THREE.Vector3(-0.075, 0.53, 0),
+      new THREE.Vector3(-0.32, 0.68, 0),
+      new THREE.Vector3(-0.36, 0.84, 0),
+    ]);
+    wing.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.065, 5), enamel));
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.09, 0.1, 6), goldMat);
+    cuff.position.y = 0.2;
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.105), goldMat);
+    star.position.set(-0.36, 0.84, 0);
+    star.scale.y = 1.45;
+    wing.add(cuff, star);
+    bowMesh.add(wing);
+  }
+  const luminousThread = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.68, 5), glow);
+  luminousThread.position.x = -0.36;
+  bowMesh.add(luminousThread);
   bowMesh.visible = false;
   weaponArm.add(bowMesh);
 
@@ -727,15 +678,15 @@ export function createPlayerModel3D(shadowTex: THREE.CanvasTexture): PlayerModel
   focus.visible = false;
   weaponArm.add(focus);
 
+  let activeHero: Hero['id'] | undefined;
   const setHeroAppearance = (hero: Hero) => {
-    bodyMat.color.set(hero.armor);
-    capMat.color.set(hero.color);
-    cape.material.color.set(hero.armor).lerp(new THREE.Color(hero.color), 0.42);
-    hood.visible = hero.id === 'exile';
-    pauldrons.visible = hero.id === 'vanguard';
-    mageHat.visible = focus.visible = hero.id === 'arcanist';
-    capBrim.visible = false;
-    capDome.visible = hero.id === 'vanguard';
+    if (activeHero === hero.id) return;
+    activeHero = hero.id;
+    const parts = heroMeshes[hero.id];
+    loadPart(torso, parts.body);
+    loadPart(leftLeg, parts.left);
+    loadPart(rightLeg, parts.right);
+    focus.visible = hero.id === 'arcanist';
     swordMesh.visible = !focus.visible;
     bowMesh.visible = false;
   };
@@ -767,7 +718,7 @@ export function createPlayerModel3D(shadowTex: THREE.CanvasTexture): PlayerModel
       metalness: 0.6,
     })
   );
-  carriedOrbMesh.position.set(0, 2.55, 0);
+  carriedOrbMesh.position.set(0, 2.92, 0);
   carriedOrbMesh.visible = false;
   root.add(carriedOrbMesh);
 
@@ -826,7 +777,7 @@ export function createPlayerModel3D(shadowTex: THREE.CanvasTexture): PlayerModel
     carriedOrbMesh.visible = carryingOrb;
     if (carryingOrb) {
       carriedOrbMesh.rotation.y += 0.08;
-      carriedOrbMesh.position.y = 2.55 + Math.sin(beatPhase * Math.PI * 2) * 0.14;
+      carriedOrbMesh.position.y = 2.92 + Math.sin(beatPhase * Math.PI * 2) * 0.14;
     }
   };
 
@@ -842,7 +793,6 @@ export function createPlayerModel3D(shadowTex: THREE.CanvasTexture): PlayerModel
     carriedOrbMesh,
     shadowDisc,
     bodyMat,
-    capMat,
     setHeroAppearance,
     sync,
   };

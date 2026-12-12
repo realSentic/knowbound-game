@@ -1,0 +1,6 @@
+{
+  "name": "KnowBound",
+  "description": "Cartoonish FNF-inspired 2D educational roguelike dungeon where study PDFs forge 5 interactive trial rooms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --kb-purple-deep: #240747;
+    --kb-purple-bg: #3b0764;
+    --kb-purple-card: #581c87;
+    --kb-purple-bright: #7e22ce;
+    --kb-yellow: #fde047;
+    --kb-yellow-hot: #facc15;
+    --kb-ink: #090514;
+    --kb-cyan: #22d3ee;
+    --kb-pink: #ec4899;
+    --kb-lime: #4ade80;
+    --kb-red: #ef4444;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #240747;
+    color: #fde047;
+    font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    user-select: none;
+  }
+}
+
+.font-cartoon {
+  font-family: "Fredoka", "Nunito", cursive, sans-serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.fnf-outline-text {
+  color: #fde047;
+  text-shadow:
+    -3px -3px 0 #090514,
+     3px -3px 0 #090514,
+    -3px  3px 0 #090514,
+     3px  3px 0 #090514,
+     0px  5px 0 #090514;
+}
+
+.fnf-outline-sm {
+  text-shadow:
+    -2px -2px 0 #090514,
+     2px -2px 0 #090514,
+    -2px  2px 0 #090514,
+     2px  2px 0 #090514,
+     0px  3px 0 #090514;
+}
+
+.fnf-box {
+  background-color: #4c1d95;
+  border: 4px solid #090514;
+  box-shadow: 6px 6px 0 #090514;
+  border-radius: 18px;
+}
+
+.fnf-box-dark {
+  background-color: #2e1065;
+  border: 4px solid #090514;
+  box-shadow: 6px 6px 0 #090514;
+  border-radius: 18px;
+}
+
+.fnf-btn {
+  border: 4px solid #090514;
+  box-shadow: 4px 4px 0 #090514;
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.12s ease;
+}
+
+.fnf-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px) scale(1.02);
+  box-shadow: 6px 6px 0 #090514;
+}
+
+.fnf-btn:active:not(:disabled) {
+  transform: translate(3px, 3px) scale(0.98);
+  box-shadow: 1px 1px 0 #090514;
+}
+
+.fnf-btn:focus-visible {
+  outline: 3px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .menu-action {
+    @apply flex w-full cursor-pointer items-center justify-center font-bold;
+    font-family: "Fredoka", "Nunito", cursive, sans-serif;
+  }
+
+  .menu-action-primary {
+    @apply gap-3 rounded-2xl bg-[#facc15] px-6 py-4 text-2xl text-[#090514] hover:bg-[#fde047];
+  }
+
+  .menu-action-secondary {
+    @apply gap-2 rounded-xl bg-[#7e22ce] px-4 py-3 text-base text-[#fde047] hover:bg-[#9333ea];
+  }
+}
+
+@keyframes fnfBounce {
+  0%, 100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+
+.animate-fnf-bounce {
+  animation: fnfBounce 0.94s ease-in-out infinite;
+}
+
+@keyframes cutsceneSlam {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) rotate(-4deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes cutsceneBarTop {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes cutsceneBarBottom {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes cutsceneFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-cutscene-slam {
+  animation: cutsceneSlam 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cutscene-bar-top {
+  animation: cutsceneBarTop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cutscene-bar-bottom {
+  animation: cutsceneBarBottom 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cutscene-fill-start {
+  animation: cutsceneFill 1.65s linear forwards;
+}
+
+.animate-cutscene-fill-boss {
+  animation: cutsceneFill 2s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fnf-bounce,
+  .animate-cutscene-slam,
+  .animate-cutscene-bar-top,
+  .animate-cutscene-bar-bottom {
+    animation: none;
+  }
+}
